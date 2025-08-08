@@ -15,7 +15,7 @@ class Embedding(Base):
     embedding_vector = Column(ARRAY(FLOAT), nullable=False)
     model_name = Column(String(100), nullable=False)
     domain_id = Column(UUID(as_uuid=True), ForeignKey("domains.id"), nullable=True)
-    metadata = Column(JSON, default={})
+    embedding_metadata = Column(JSON, default={})
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     
     __table_args__ = (
@@ -34,7 +34,7 @@ class VectorCollection(Base):
     domain_id = Column(UUID(as_uuid=True), ForeignKey("domains.id"), nullable=True)
     embedding_model = Column(String(100), nullable=False)
     vector_dimensions = Column(Integer, nullable=False)
-    metadata = Column(JSON, default={})
+    collection_metadata = Column(JSON, default={})
     is_active = Column(Boolean, default=True, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
@@ -54,7 +54,7 @@ class DocumentChunk(Base):
     chunk_text = Column(Text, nullable=False)
     chunk_index = Column(Integer, nullable=False)
     embedding_vector = Column(ARRAY(FLOAT), nullable=True)
-    metadata = Column(JSON, default={})
+    chunk_metadata = Column(JSON, default={})
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     
     __table_args__ = (
@@ -73,11 +73,57 @@ class RAGSession(Base):
     query = Column(Text, nullable=False)
     response = Column(Text, nullable=False)
     context_sources = Column(JSON, default=[])
-    metadata = Column(JSON, default={})
+    session_metadata = Column(JSON, default={})
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     
     __table_args__ = (
         Index('idx_rag_conversation', 'conversation_id'),
         Index('idx_rag_domain', 'domain_id'),
         Index('idx_rag_created', 'created_at'),
-    ) 
+    )
+
+class Document(Base):
+    """Model for storing documents"""
+    __tablename__ = "documents"
+    
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    title = Column(String(255), nullable=False)
+    content = Column(Text, nullable=False)
+    domain_id = Column(UUID(as_uuid=True), ForeignKey("domains.id"), nullable=True)
+    document_type = Column(String(50), nullable=False)
+    document_metadata = Column(JSON, default={})
+    is_processed = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    
+    chunks = relationship("DocumentChunk", backref="document", cascade="all, delete-orphan")
+    
+    __table_args__ = (
+        Index('idx_documents_domain', 'domain_id'),
+        Index('idx_documents_type', 'document_type'),
+        Index('idx_documents_processed', 'is_processed'),
+        Index('idx_documents_created', 'created_at'),
+    )
+
+class Domain(Base):
+    """Model for storing knowledge domains"""
+    __tablename__ = "domains"
+    
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name = Column(String(100), unique=True, nullable=False)
+    description = Column(Text, nullable=True)
+    icon = Column(String(100), nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False)
+    domain_metadata = Column(JSON, default={})
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    
+    documents = relationship("Document", backref="domain")
+    embeddings = relationship("Embedding", backref="domain")
+    collections = relationship("VectorCollection", backref="domain")
+    
+    __table_args__ = (
+        Index('idx_domains_name', 'name'),
+        Index('idx_domains_active', 'is_active'),
+        Index('idx_domains_created', 'created_at'),
+    )

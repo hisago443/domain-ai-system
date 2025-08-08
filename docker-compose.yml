@@ -51,6 +51,9 @@ services:
     environment:
       - OLLAMA_HOST=0.0.0.0
       - OLLAMA_ORIGINS=*
+      - AI_DATABASE_URL=postgresql://postgres:password@postgres:5432/domain_ai
+      - REDIS_URL=redis://redis:6379
+      - QDRANT_URL=http://qdrant:6333
     networks:
       - domain-ai-network
 
@@ -147,4 +150,4 @@ volumes:
 
 networks:
   domain-ai-network:
-    driver: bridge 
+    driver: bridge

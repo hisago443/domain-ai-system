@@ -4,6 +4,14 @@ import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Mic, MicOff, Volume2, VolumeX } from 'lucide-react'
 
+// TypeScript declarations for SpeechRecognition API
+declare global {
+  interface Window {
+    SpeechRecognition?: any
+    webkitSpeechRecognition?: any
+  }
+}
+
 interface VoiceInputProps {
   onTranscript: (text: string) => void
   isListening?: boolean
@@ -19,21 +27,22 @@ export function VoiceInput({
   onToggleListening,
   onToggleSpeaking
 }: VoiceInputProps) {
-  const [isSupported, setIsSupported] = useState(false)
   const [isRecording, setIsRecording] = useState(false)
   const [transcript, setTranscript] = useState('')
+  const [isSupported, setIsSupported] = useState(false)
 
   useEffect(() => {
-    // Check if speech recognition is supported
-    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-      setIsSupported(true)
-    }
+    // Check if SpeechRecognition is supported
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+    setIsSupported(!!SpeechRecognition)
   }, [])
 
   const startListening = () => {
     if (!isSupported) return
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!SpeechRecognition) return
+    
     const recognition = new SpeechRecognition()
     
     recognition.continuous = true

@@ -15,16 +15,17 @@ export function Toaster() {
 
   return (
     <ToastProvider>
-      {toasts.map(function ({ id, title, description, action, ...props }) {
+      {toasts.map(function ({ id, title, description, variant, duration }) {
+        // Map success variant to default since it's not supported by the Toast component
+        const toastVariant = variant === 'success' ? 'default' : variant
         return (
-          <Toast key={id} {...props}>
+          <Toast key={id} variant={toastVariant} duration={duration}>
             <div className="grid gap-1">
               {title && <ToastTitle>{title}</ToastTitle>}
               {description && (
                 <ToastDescription>{description}</ToastDescription>
               )}
             </div>
-            {action}
             <ToastClose />
           </Toast>
         )

@@ -12,9 +12,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // TODO: Replace with actual backend API call
-    // For now, simulate a response
-    const response = await fetch('http://localhost:8001/rag/chat', {
+    // Get the backend URL from environment variables
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+    const aiServicesUrl = process.env.NEXT_PUBLIC_AI_SERVICES_URL || 'http://localhost:8001'
+
+    // Call the AI services API
+    const response = await fetch(`${aiServicesUrl}/rag/chat`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

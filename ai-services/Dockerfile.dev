@@ -15,6 +15,9 @@ COPY requirements.txt .
 # Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Explicitly install sentence-transformers
+RUN pip install --no-cache-dir sentence-transformers==2.2.2
+
 # Copy source code
 COPY . .
 
@@ -22,4 +25,4 @@ COPY . .
 EXPOSE 8001 11434
 
 # Start AI services
-CMD ["python", "main.py"] 
+CMD ["python", "main.py"]
