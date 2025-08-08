@@ -1,5 +1,0 @@
-[33mcd59e78[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m Add root-level vercel.json to specify frontend directory for deployment
-[33me4e6a73[m Fix Vercel deployment issues - TypeScript errors, dependencies, and configuration
-[33m1a1eda5[m Add GitHub repository setup guide
-[33mb8776c0[m Add Vercel deployment guide
-[33m0049545[m Add Vercel deployment configuration
